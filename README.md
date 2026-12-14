@@ -1,83 +1,50 @@
-# orbit-propagator-matlab
-
-
-
-
-
-\# MATLAB Orbit Propagator
-
-
+# MATLAB Orbit Propagator
 
 2체 문제 궤도 전파기를 RK4로 직접 구현하고, 에너지 보존과 수렴 차수로 검증한 개인 프로젝트이다. 라이브러리 적분기는 쓰지 않았다.
 
+## Files
+- `twobody_rhs.m`: 2체 운동방정식 (km, s 단위)
+- `twobody_j2_rhs.m`: J2 섭동을 포함한 운동방정식
+- `rk4_step.m`: RK4 한 스텝
+- `main_day1.m`: 한 주기 전파와 궤도 그림
+- `verify_energy.m`, `verify_convergence.m`, `verify_convergence_pos.m`: 검증 스크립트
+- `verify_j2_raan.m`: J2에 의한 RAAN 세차율 검증
+- `cw_analytic.m`, `verify_cw.m`: CW 상대운동 해석해와 비선형 비교
 
-
-\## Files
-
-\- `twobody\_rhs.m`: 2체 운동방정식 (km, s 단위)
-
-\- `rk4\_step.m`: RK4 한 스텝
-
-\- `main\_day1.m`: 한 주기 전파와 궤도 그림
-
-\- `verify\_energy.m`, `verify\_convergence.m`, `verify\_convergence\_pos.m`: 검증 스크립트
-
-
-
-\## Verification
-
+## Verification
 설정: 반경 7000 km 원궤도, 지구 μ = 398600.4418 km³/s²
 
+**1. 에너지 보존** (h = 10 s, 10주기)
+(기존 문단 그대로)
+![energy error](energy_error.png)
 
+**2. 수렴 차수 (에너지 오차)**
+(기존 문단 그대로)
+![energy convergence](convergence.png)
 
-\*\*1. 에너지 보존\*\* (h = 10 s, 10주기)
-
-
-
-10주기 후 상대 에너지 오차는 2.541×10⁻¹⁰이고, 시간에 비례해 선형으로 증가한다. RK4는 에너지를 정확히 보존하는 적분기가 아니므로 예상된 거동이다.
-
-
-
-!\[energy error](energy\_error.png)
-
-
-
-\*\*2. 수렴 차수 (에너지 오차)\*\*
-
-
-
-h = 40, 20, 10, 5, 2.5 s에서 측정한 기울기는 4.99이다. 위치 오차(아래)보다 한 차수 높다. 원궤도에서 RK4의 가장 큰 오차 원인은 위성이 궤도 위에서 앞서거나 뒤처지는 위상 오차이고, 이는 h⁴으로 줄어든다. 에너지는 위상이 어긋나도 거의 변하지 않고 궤도 크기가 변할 때 달라지는데, 그 오차는 h⁵이다.
-
-
-
-!\[energy convergence](convergence.png)
-
-
-
-\*\*3. 수렴 차수 (위치 오차, 해석해와 비교)\*\*
-
-
-
-원궤도의 해석해와 비교한 기울기는 4.39이고, h가 작아질수록 이론값인 4에 접근한다. h = 10 s일 때 약 10주기 후 위치 오차는 약 0.2 m이다. h가 크면 h⁵ 같은 높은 차수의 오차항이 무시되지 않아 기울기가 더 크게 나오고, h가 작아질수록 h⁴ 항이 지배해 기울기가 4에 가까워진다.
-
-
-
-!\[position convergence](convergence\_pos.png)
-
-
-
-\## Notes
-
-처음 반복문을 실행했을 때 위성이 제자리에 있었다. 코드를 다시 보니 매번 초기값을 넣고 있었다. 이전 단계의 결과를 다음 단계의 출발점으로 넘겨줘야 한다는 것을 알았다.
-
-
-
-\## Next
+**3. 수렴 차수 (위치 오차, 해석해와 비교)**
+(기존 문단 그대로)
+![position convergence](convergence_pos.png)
 
 **4. J2 섭동과 RAAN 세차율**
-
-지구의 J2 편평도를 추가한 가속도(`twobody_j2_rhs.m`)로 경사각 45°, 반경 7000 km 원궤도를 5일간 전파하고 RAAN 변화율을 구했다. 수치 세차율은 -5.1076 deg/day이고 해석식 -5.0875 deg/day와 0.39% 차이가 난다. 차이는 해석식이 평균 궤도요소를 가정한 1차 근사인 데 비해 초기값이 순간값이라서 생긴다.
-
+(쓴 문단 그대로, "순간값 때문으로 보인다.")
 ![RAAN drift](j2_raan.png)
-\- 기준/부위성 상대운동(Clohessy-Wiltshire)과 선형해와의 비교
 
+**5. CW 상대운동 (선형 근사 vs 비선형 전파)**
+- 기준 위성 주위의 LVLH 좌표계에서 가까운 두 위성의 상대운동을 CW 방정식 해석해(`cw_analytic.m`)로 계산
+- 같은 초기 조건으로 두 위성을 RK4로 각각 전파해 LVLH로 변환한 결과와 비교(`verify_cw.m`)
+- x0 = 1 km: 두 결과가 한 바퀴 동안 구분되지 않을 만큼 일치
+- 1 km 위에서 상대속도가 0이면 바퀴마다 37.7 km 뒤처진다. 높은 궤도일수록 각속도가 느려서 같은 시간에 덜 돌기 때문이다.
+- 표류 항이 0이 되는 조건(vy0 = -2n·x0)에서는 2:1 닫힌 타원이 된다.
+
+![CW vs nonlinear](cw_compare.png)
+
+CW 방정식은 2학년 학부 수업 범위를 넘어 자료를 보며 공부했고, 유도가 아닌 구현과 검증에 집중했다.
+
+## Notes
+처음 반복문을 실행했을 때 위성이 제자리에 있었다. (기존 문단 그대로)
+
+## Next
+- 두 위성이 움직이는 애니메이션 GIF
+- x0를 키웠을 때 선형 근사 오차 분석
+- 교수님 논문 리뷰
